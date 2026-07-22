@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Auteurs{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-people text-primary me-2"></i>Auteurs</h1>
+        <p class="text-muted mb-0">Répertoire des écrivains, biographie et bibliographie associées.</p>
+    </div>
+    <a href="{{ path('app_auteur_new') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+        <i class="bi bi-person-plus me-1"></i> Nouvel Auteur
+    </a>
+</div>
+
+{# Search #}
+<div class="card border-0 shadow-sm p-3 mb-4 bg-white rounded-3">
+    <form method="get" action="{{ path('app_auteur_index') }}" class="row g-3">
+        <div class="col-md-10">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" value="{{ search }}" class="form-control border-start-0" placeholder="Rechercher un auteur par nom, prénom, nationalité...">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-dark w-100">Rechercher</button>
+        </div>
+    </form>
+</div>
+
+{# Table of Authors #}
+<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom Complet</th>
+                    <th>Nationalité</th>
+                    <th>Naissance</th>
+                    <th>Nombre d'ouvrages</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for auteur in auteurs %}
+                <tr>
+                    <td>
+                        <strong class="d-block text-dark">{{ auteur.nomComplet }}</strong>
+                    </td>
+                    <td>{{ auteur.nationalite ? auteur.nationalite : '-' }}</td>
+                    <td>{{ auteur.dateNaissance ? auteur.dateNaissance|date('d/m/Y') : '-' }}</td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            {{ auteur.livres|length }} livre(s)
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ path('app_auteur_show', {'id': auteur.id}) }}" class="btn btn-outline-primary" title="Voir fiche complète">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_auteur_edit', {'id': auteur.id}) }}" class="btn btn-outline-secondary" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                        Aucun auteur trouvé.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

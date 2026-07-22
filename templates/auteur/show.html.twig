@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fiche Auteur — {{ auteur.nomComplet }}{% endblock %}
+
+{% block body %}
+<div class="mb-3">
+    <a href="{{ path('app_auteur_index') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+            <div class="p-4 bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 100px; height: 100px;">
+                <i class="bi bi-person fs-1"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-1">{{ auteur.nomComplet }}</h2>
+            <p class="text-muted mb-3">{{ auteur.nationalite ? auteur.nationalite : 'Nationalité non précisée' }}</p>
+
+            {% if auteur.dateNaissance %}
+                <span class="badge bg-light text-dark border p-2 mb-3">
+                    <i class="bi bi-calendar-event me-1 text-primary"></i> Né(e) le {{ auteur.dateNaissance|date('d/m/Y') }}
+                </span>
+            {% endif %}
+
+            <div class="d-flex justify-content-center gap-2 mt-2">
+                <a href="{{ path('app_auteur_edit', {'id': auteur.id}) }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-pencil me-1"></i> Modifier
+                </a>
+                <form method="post" action="{{ path('app_auteur_delete', {'id': auteur.id}) }}" onsubmit="return confirm('Êtes-vous sûr ?');" class="d-inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ auteur.id) }}">
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i> Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text text-primary me-2"></i>Biographie</h5>
+            <p class="text-secondary lh-lg mb-0">
+                {{ auteur.bio ? auteur.bio : 'Aucune biographie disponible pour cet auteur.' }}
+            </p>
+        </div>
+
+        {# Bibliographie #}
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark text-primary me-2"></i>Ouvrages au catalogue ({{ auteur.livres|length }})</h5>
+                <a href="{{ path('app_livre_new') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus"></i> Ajouter un livre
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Titre</th>
+                            <th>ISBN</th>
+                            <th>Catégorie</th>
+                            <th>Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for livre in auteur.livres %}
+                        <tr>
+                            <td><strong class="text-dark">{{ livre.titre }}</strong></td>
+                            <td><code>{{ livre.isbn }}</code></td>
+                            <td><span class="badge bg-light text-dark border">{{ livre.categorie ? livre.categorie.nom : '-' }}</span></td>
+                            <td>{{ livre.stockDisponible }}/{{ livre.stockTotal }}</td>
+                            <td>
+                                <a href="{{ path('app_livre_show', {'id': livre.id}) }}" class="btn btn-sm btn-light border">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Aucun livre associé à cet auteur pour l'instant.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue des Livres{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-journal-bookmark text-primary me-2"></i>Gestion des Livres</h1>
+        <p class="text-muted mb-0">Catalogue général des ouvrages, recherche, disponibilité et gestion du stock.</p>
+    </div>
+    <a href="{{ path('app_livre_new') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Nouveau Livre
+    </a>
+</div>
+
+{# Filter & Search Bar #}
+<div class="card border-0 shadow-sm p-3 mb-4 bg-white rounded-3">
+    <form method="get" action="{{ path('app_livre_index') }}" class="row g-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" value="{{ search }}" class="form-control border-start-0" placeholder="Titre, ISBN, Auteur...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {{ selectedCategorie == cat.id ? 'selected' : '' }}>{{ cat.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="auteur" class="form-select">
+                <option value="">Tous les auteurs</option>
+                {% for aut in auteurs %}
+                    <option value="{{ aut.id }}" {{ selectedAuteur == aut.id ? 'selected' : '' }}>{{ aut.nomComplet }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100">
+                <i class="bi bi-funnel me-1"></i> Filtrer
+            </button>
+            {% if search or selectedCategorie or selectedAuteur %}
+                <a href="{{ path('app_livre_index') }}" class="btn btn-outline-secondary" title="Réinitialiser">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{# Table of Books #}
+<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>
+                        <a href="{{ path('app_livre_index', {'sort': 'titre', 'order': currentSort == 'titre' and currentOrder == 'ASC' ? 'DESC' : 'ASC', 'q': search, 'categorie': selectedCategorie, 'auteur': selectedAuteur}) }}" class="text-dark text-decoration-none fw-bold">
+                            Titre & Ouvrage <i class="bi bi-arrow-down-up small ms-1"></i>
+                        </a>
+                    </th>
+                    <th>ISBN</th>
+                    <th>Auteur</th>
+                    <th>Catégorie</th>
+                    <th>
+                        <a href="{{ path('app_livre_index', {'sort': 'stock', 'order': currentSort == 'stock' and currentOrder == 'ASC' ? 'DESC' : 'ASC', 'q': search, 'categorie': selectedCategorie, 'auteur': selectedAuteur}) }}" class="text-dark text-decoration-none fw-bold">
+                            Stock Dispo / Total <i class="bi bi-arrow-down-up small ms-1"></i>
+                        </a>
+                    </th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for livre in livres %}
+                <tr>
+                    <td>
+                        <strong class="d-block text-dark">{{ livre.titre }}</strong>
+                        <span class="text-muted small">{{ livre.editeur ? livre.editeur : 'Édition non spécifiée' }}</span>
+                    </td>
+                    <td><code class="text-primary fs-7">{{ livre.isbn }}</code></td>
+                    <td>
+                        {% if livre.auteur %}
+                            <a href="{{ path('app_auteur_show', {'id': livre.auteur.id}) }}" class="text-decoration-none text-dark fw-medium">
+                                {{ livre.auteur.nomComplet }}
+                            </a>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if livre.categorie %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ livre.categorie.nom }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-bold">{{ livre.stockDisponible }}</span> / <span class="text-muted">{{ livre.stockTotal }}</span>
+                    </td>
+                    <td>
+                        {% if livre.stockDisponible > 0 %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+                                <i class="bi bi-check-circle me-1"></i> Disponible
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-1">
+                                <i class="bi bi-x-circle me-1"></i> Indisponible
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ path('app_livre_show', {'id': livre.id}) }}" class="btn btn-outline-primary" title="Voir les détails">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_livre_edit', {'id': livre.id}) }}" class="btn btn-outline-secondary" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% if livre.stockDisponible > 0 %}
+                                <a href="{{ path('app_emprunt_new', {'livre': livre.id}) }}" class="btn btn-success" title="Emprunter ce livre">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        Aucun livre ne correspond à vos critères de recherche.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

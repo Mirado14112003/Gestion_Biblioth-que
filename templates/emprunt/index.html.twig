@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Emprunts{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-arrow-left-right text-primary me-2"></i>Suivi des Emprunts</h1>
+        <p class="text-muted mb-0">Registre des prêts en cours, retards, historique et retours de livres.</p>
+    </div>
+    <a href="{{ path('app_emprunt_new') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Nouvel Emprunt
+    </a>
+</div>
+
+{# Navigation Status Tabs #}
+<div class="row g-2 mb-4">
+    <div class="col-6 col-md-3">
+        <a href="{{ path('app_emprunt_index', {'statut': 'tous'}) }}" class="card text-center p-3 text-decoration-none border-0 shadow-sm {{ currentStatut == 'tous' ? 'bg-primary text-white' : 'bg-white text-dark' }}">
+            <span class="fs-4 fw-bold d-block">{{ stats.totalEmprunts }}</span>
+            <small class="{{ currentStatut == 'tous' ? 'text-white-50' : 'text-muted' }}">Tous les emprunts</small>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ path('app_emprunt_index', {'statut': 'en_cours'}) }}" class="card text-center p-3 text-decoration-none border-0 shadow-sm {{ currentStatut == 'en_cours' ? 'bg-warning text-dark' : 'bg-white text-dark' }}">
+            <span class="fs-4 fw-bold d-block">{{ stats.enCours }}</span>
+            <small class="{{ currentStatut == 'en_cours' ? 'text-dark-50' : 'text-muted' }}">En cours</small>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ path('app_emprunt_index', {'statut': 'en_retard'}) }}" class="card text-center p-3 text-decoration-none border-0 shadow-sm {{ currentStatut == 'en_retard' ? 'bg-danger text-white' : 'bg-white text-dark' }}">
+            <span class="fs-4 fw-bold d-block">{{ stats.enRetard }}</span>
+            <small class="{{ currentStatut == 'en_retard' ? 'text-white-50' : 'text-muted' }}">En retard</small>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="{{ path('app_emprunt_index', {'statut': 'retourne'}) }}" class="card text-center p-3 text-decoration-none border-0 shadow-sm {{ currentStatut == 'retourne' ? 'bg-secondary text-white' : 'bg-white text-dark' }}">
+            <span class="fs-4 fw-bold d-block">{{ stats.totalEmprunts - stats.enCours }}</span>
+            <small class="{{ currentStatut == 'retourne' ? 'text-white-50' : 'text-muted' }}">Retournés</small>
+        </a>
+    </div>
+</div>
+
+{# Table of Loans #}
+<div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Livre emprunté</th>
+                    <th>Emprunteur</th>
+                    <th>Date Emprunt</th>
+                    <th>Échéance prévue</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emprunt in emprunts %}
+                <tr>
+                    <td>
+                        {% if emprunt.livre %}
+                            <a href="{{ path('app_livre_show', {'id': emprunt.livre.id}) }}" class="fw-bold text-dark text-decoration-none">
+                                {{ emprunt.livre.titre }}
+                            </a>
+                            <span class="text-muted small d-block">{{ emprunt.livre.auteur ? emprunt.livre.auteur.nomComplet : '' }}</span>
+                        {% else %}
+                            <span class="text-muted">Livre supprimé</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong class="d-block">{{ emprunt.nomEmprunteur }}</strong>
+                        <span class="text-muted small"><i class="bi bi-envelope me-1"></i>{{ emprunt.emailEmprunteur }}</span>
+                    </td>
+                    <td>{{ emprunt.dateEmprunt|date('d/m/Y') }}</td>
+                    <td>
+                        <span class="{{ emprunt.estEnRetard() ? 'text-danger fw-bold' : '' }}">
+                            {{ emprunt.dateRetourPrevue|date('d/m/Y') }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if emprunt.statut == 'retourne' %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">
+                                <i class="bi bi-check2-all me-1"></i> Retourné le {{ emprunt.dateRetourEffective|date('d/m/Y') }}
+                            </span>
+                        {% elseif emprunt.estEnRetard() %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill animate-pulse">
+                                <i class="bi bi-exclamation-triangle me-1"></i> En retard
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill">
+                                <i class="bi bi-clock me-1"></i> En cours
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ path('app_emprunt_show', {'id': emprunt.id}) }}" class="btn btn-outline-primary" title="Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if emprunt.statut != 'retourne' %}
+                                <a href="{{ path('app_emprunt_retour', {'id': emprunt.id}) }}" class="btn btn-success" title="Enregistrer le retour">
+                                    <i class="bi bi-check2-circle me-1"></i> Retour
+                                </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+                        Aucun emprunt dans cette catégorie.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

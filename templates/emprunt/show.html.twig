@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de l'Emprunt{% endblock %}
+
+{% block body %}
+<div class="mb-3">
+    <a href="{{ path('app_emprunt_index') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+                <div>
+                    <span class="text-muted small uppercase fw-bold d-block mb-1">Dossier Prêt n° {{ emprunt.id }}</span>
+                    <h1 class="h3 fw-bold text-dark mb-0">{{ emprunt.livre ? emprunt.livre.titre : 'Livre inconnu' }}</h1>
+                </div>
+                <div>
+                    {% if emprunt.statut == 'retourne' %}
+                        <span class="badge bg-secondary fs-6">
+                            <i class="bi bi-check2-all me-1"></i> Livré et Retourné
+                        </span>
+                    {% elseif emprunt.estEnRetard() %}
+                        <span class="badge bg-danger fs-6">
+                            <i class="bi bi-exclamation-triangle me-1"></i> En Retard de Restitution
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark fs-6">
+                            <i class="bi bi-clock me-1"></i> Emprunt Actif
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3">
+                        <h6 class="fw-bold text-muted mb-2"><i class="bi bi-person me-2 text-primary"></i>Informations Emprunteur</h6>
+                        <p class="fs-5 fw-bold mb-1">{{ emprunt.nomEmprunteur }}</p>
+                        <p class="text-muted mb-0"><i class="bi bi-envelope me-1"></i>{{ emprunt.emailEmprunteur }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3">
+                        <h6 class="fw-bold text-muted mb-2"><i class="bi bi-calendar3 me-2 text-primary"></i>Calendrier du prêt</h6>
+                        <p class="mb-1"><strong>Emprunté le :</strong> {{ emprunt.dateEmprunt|date('d/m/Y') }}</p>
+                        <p class="mb-1"><strong>Échéance prévue :</strong> {{ emprunt.dateRetourPrevue|date('d/m/Y') }}</p>
+                        {% if emprunt.dateRetourEffective %}
+                            <p class="mb-0 text-success fw-bold"><strong>Retour effectif le :</strong> {{ emprunt.dateRetourEffective|date('d/m/Y') }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if emprunt.remarques %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-chat-left-text me-2 text-primary"></i>Observations / Remarques</h6>
+                    <p class="p-3 bg-light rounded-3 text-secondary mb-0">{{ emprunt.remarques }}</p>
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                <form method="post" action="{{ path('app_emprunt_delete', {'id': emprunt.id}) }}" onsubmit="return confirm('Supprimer cet enregistrement d\'emprunt ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ emprunt.id) }}">
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-trash me-1"></i> Supprimer l'enregistrement
+                    </button>
+                </form>
+
+                {% if emprunt.statut != 'retourne' %}
+                    <a href="{{ path('app_emprunt_retour', {'id': emprunt.id}) }}" class="btn btn-success fw-bold shadow-sm">
+                        <i class="bi bi-check2-circle me-1"></i> Valider le retour
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

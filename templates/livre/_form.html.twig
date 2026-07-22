@@ -1,0 +1,67 @@
+{{ form_start(form) }}
+    <div class="row g-3">
+        <div class="col-md-8">
+            {{ form_label(form.titre) }}
+            {{ form_widget(form.titre) }}
+            {{ form_errors(form.titre) }}
+        </div>
+        <div class="col-md-4">
+            {{ form_label(form.isbn) }}
+            {{ form_widget(form.isbn) }}
+            {{ form_errors(form.isbn) }}
+        </div>
+
+        <div class="col-md-6">
+            {{ form_label(form.auteur) }}
+            {{ form_widget(form.auteur) }}
+            {{ form_errors(form.auteur) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_label(form.categorie) }}
+            {{ form_widget(form.categorie) }}
+            {{ form_errors(form.categorie) }}
+        </div>
+
+        <div class="col-md-4">
+            {{ form_label(form.editeur) }}
+            {{ form_widget(form.editeur) }}
+            {{ form_errors(form.editeur) }}
+        </div>
+        <div class="col-md-4">
+            {{ form_label(form.datePublication) }}
+            {{ form_widget(form.datePublication) }}
+            {{ form_errors(form.datePublication) }}
+        </div>
+        <div class="col-md-4">
+            {{ form_label(form.nbPages) }}
+            {{ form_widget(form.nbPages) }}
+            {{ form_errors(form.nbPages) }}
+        </div>
+
+        <div class="col-md-6">
+            {{ form_label(form.stockTotal) }}
+            {{ form_widget(form.stockTotal) }}
+            {{ form_errors(form.stockTotal) }}
+        </div>
+        <div class="col-md-6">
+            {{ form_label(form.stockDisponible) }}
+            {{ form_widget(form.stockDisponible) }}
+            {{ form_errors(form.stockDisponible) }}
+        </div>
+
+        <div class="col-12">
+            {{ form_label(form.resume) }}
+            {{ form_widget(form.resume) }}
+            {{ form_errors(form.resume) }}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <a href="{{ path('app_livre_index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Annuler et Retourner
+        </a>
+        <button class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-check-lg me-1"></i> {{ button_label|default('Enregistrer le Livre') }}
+        </button>
+    </div>
+{{ form_end(form) }}
